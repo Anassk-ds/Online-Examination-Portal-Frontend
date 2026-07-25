@@ -240,7 +240,7 @@ const Landing = () => {
       </div>
 
       <footer className="lp-footer">
-        <span>© {new Date().getFullYear()} ExamPortal. All rights reserved.</span>
+        <span>© {new Date().getFullYear()} ExamPortal. All rights reserved by Shaik.Anas & Batchu.Uma Naga Sri Akhil.</span>
         <div>
           <Link to="/login">Login</Link>
           <Link to="/forgot-password">Forgot Password</Link>
