@@ -1,318 +1,179 @@
-# 🎓 Online Examination Portal
+# 📝 Online Examination Portal — Frontend
 
-A modern **Online Examination Portal** built using the **MERN Stack (Frontend currently using React + Vite)** that provides a complete online examination experience for both **Students** and **Administrators**. The application offers secure authentication, exam management, automatic evaluation, coding assessments, study notes, and a responsive premium user interface.
+A modern **React-based Online Examination Portal** developed by **Shaik Anas** for conducting and managing online examinations.
 
----
+The frontend provides dedicated student and administrator experiences with support for MCQ examinations, coding examinations, authentication, results, notes management, and REST API integration.
 
-## 🌟 Overview
-
-The Online Examination Portal is designed to simplify the examination process by allowing administrators to create and manage exams while enabling students to register, take exams, view results, and maintain study notes.
-
-The project follows a modern SaaS-inspired design using **Inter typography**, **glassmorphism**, **light/dark mode**, and a clean user experience inspired by **Linear**, **Vercel**, and **Notion**.
+> **Developer:** Shaik Anas  
+> **Project:** Online Examination Portal  
+> **Focus:** Full-Stack Development • React • Online Assessment • Web Applications
 
 ---
 
-# ✨ Features
+## 🌐 Live Application
 
-## 👨‍🎓 Student Module
+🔗 **Frontend:**  
+https://online-exam-portal-pi.vercel.app/
 
-- Student Registration
-- Secure Login
-- Admin Approval before first login
-- Dashboard with available exams
-- Upcoming, Active & Expired exam status
-- Timed Online Examination
-- Multiple Choice Questions (MCQs)
-- Coding Questions
-- Built-in Code Editor
-- Custom Input (stdin) Support
-- Run Code before submission
-- Auto Evaluation
-- Instant Results
-- Detailed Score Breakdown
-- Question-wise Performance
-- Test Case Results
-- Personal Study Notes
-- Search Notes
-- Edit Notes
-- Delete Notes (Undo Support)
-- Import Notes
-- Export Notes as JSON
-- Light/Dark Theme
-- Responsive Interface
+🔗 **Backend API:**  
+https://online-examination-portal-backend-g7am.onrender.com
 
 ---
 
-## 👨‍💼 Admin Module
+## 📌 Project Overview
 
-- Secure Admin Login
-- Dashboard Analytics
-- Student Management
-- Approve Student Registrations
-- Create Exams
-- Edit Existing Exams
-- Delete Exams
-- Schedule Exam Opening & Closing Time
-- Add MCQ Questions
-- Add Coding Questions
-- Built-in Coding Question Bank
-- Custom Coding Problems
-- Custom Test Cases
-- Multiple Programming Languages
-- Review Student Submissions
-- Monitor Recent Activity
+The **Online Examination Portal** is a full-stack web application designed to provide an interactive platform for conducting online examinations.
 
----
+The frontend is built with **React and Vite** and communicates with a dedicated backend API.
 
-# 🎯 Key Highlights
+The application supports different examination experiences, including:
 
-- Modern SaaS UI
-- Fully Responsive Design
-- Dark & Light Theme
-- Glassmorphism Sidebar
-- Automatic Result Generation
-- Coding Exam Support
-- Local Storage Data Persistence
-- Premium Dashboard Experience
-- Clean Component Architecture
-- Reusable React Components
+- 📝 MCQ examinations
+- 💻 Coding examinations
+- ⏱️ Timed examinations
+- 🧑‍💻 Code editor
+- ▶️ Code execution
+- 📥 Standard input
+- 📊 Examination results
+- 🔐 Authentication
+- 👨‍🎓 Student portal
+- 👨‍💼 Admin management
+- 🗒️ Notes management
 
 ---
 
-# 🛠 Tech Stack
+## ✨ Key Features
 
-### Frontend
+### 🔐 Authentication
 
-- React 19
-- React Router DOM 7
-- Vite
-- JavaScript (ES6+)
-- HTML5
-- CSS3
-- React Icons
-
-### Styling
-
-- Plain CSS
-- CSS Variables
-- Glassmorphism
-- Flexbox
-- CSS Grid
-- Responsive Design
-
-### Data Storage
-
-- LocalStorage
-
-### Future Backend (MERN)
-
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
-- JWT Authentication
+- User registration
+- Login
+- Authentication state management
+- Protected application areas
+- Forgot-password workflow
 
 ---
 
-# 📂 Project Structure
+### 👨‍🎓 Student Portal
 
-```
-Online-Examination-Portal/
-│
-├── index.html
-├── main.jsx
-├── index.jsx
-├── admin.jsx
-├── student-dashboard.jsx
-├── take-exam.jsx
-├── ExamDetails.jsx
-├── StudyNotes.jsx
-├── NotFound.jsx
-├── useTheme.js
-├── localData.js
-├── questionBank.js
-├── codeRunner.js
-├── style.css
-├── vite.config.js
-├── package.json
-└── README.md
-```
+The student portal provides access to:
+
+- Available examinations
+- MCQ examinations
+- Coding examinations
+- Examination instructions
+- Timed exam interface
+- Results
+- Personal notes
 
 ---
 
-# 🚀 Getting Started
+### 📝 MCQ Examinations
 
-## Clone the Repository
+Students can participate in multiple-choice examinations through an interactive exam interface.
 
-```bash
-git clone https://github.com/Anassk-ds/Online-Examination-Portal.git
-```
+The system supports:
 
----
-
-## Navigate to the Project
-
-```bash
-cd Online-Examination-Portal
-```
+- Questions
+- Multiple options
+- Answer selection
+- Exam timing
+- Submission
+- Result generation
 
 ---
 
-## Install Dependencies
+### 💻 Coding Examinations
 
-```bash
-npm install
-```
-
----
-
-## Start Development Server
-
-```bash
-npm run dev
-```
-
----
-
-## Build for Production
-
-```bash
-npm run build
-```
-
----
-
-## Preview Production Build
-
-```bash
-npm run preview
-```
-
----
-
-# 📱 Application Modules
-
-### Authentication
-
-- Student Login
-- Student Registration
-- Admin Login
-- Account Approval Workflow
-
----
-
-### Student Dashboard
-
-- View Exams
-- Attempt Exams
-- View Results
-- Study Notes
-- Theme Toggle
-
----
-
-### Admin Dashboard
-
-- Dashboard Overview
-- Manage Students
-- Manage Exams
-- Review Submissions
-- Approve Registrations
-
----
-
-# 💻 Coding Examination Features
-
-- Live Code Editor
-- Multiple Programming Languages
-- Run Code
-- Custom Input
-- Test Case Validation
-- Automatic Evaluation
-- Instant Feedback
-
----
-
-# 📝 Study Notes
+The portal also provides a coding-exam environment.
 
 Students can:
 
-- Create Notes
-- Edit Notes
-- Delete Notes
-- Undo Delete
-- Search Notes
-- Import Notes
-- Export Notes
+- Read coding problems
+- Write code
+- Provide standard input
+- Run code
+- Review output
+- Submit solutions
+
+This creates a more practical assessment experience than a traditional MCQ-only examination system.
 
 ---
 
-# 🎨 Design System
+### ⏱️ Timed Examinations
 
-The application follows a premium UI system featuring:
+Examinations can be conducted within a defined time period.
 
-- Inter Font
-- CSS Custom Properties
-- Glassmorphism Effects
-- Soft Shadows
-- Rounded Components
-- Smooth Animations
-- Responsive Layout
-- Light Theme
-- Dark Theme
-
-All design tokens are managed through CSS variables in **style.css**.
+The interface provides a timer to help students track their remaining examination time.
 
 ---
 
-# 📦 Available Scripts
+### 👨‍💼 Admin Management
 
-| Command | Description |
-|----------|-------------|
-| npm install | Install dependencies |
-| npm run dev | Start development server |
-| npm run build | Build production version |
-| npm run preview | Preview production build |
+Administrators can manage examination-related functionality through the administrative interface.
+
+The project also includes an **admin-code registration and approval workflow**.
 
 ---
 
-# 🔮 Future Enhancements
+### 🗒️ Notes Management
 
-- MongoDB Database Integration
-- JWT Authentication
-- Email Verification
-- Password Reset
-- Online Compiler API
-- Webcam Monitoring
-- AI-Based Proctoring
-- Leaderboard
-- Certificate Generation
-- Analytics Dashboard
-- Notifications
-- Profile Management
+The application provides a notes system supporting operations such as:
+
+- Create notes
+- Read notes
+- Update notes
+- Delete notes
+- Search notes
+- Import notes
+- Export notes
 
 ---
 
-# 👨‍💻 Developer
+### 🎨 Theme Persistence
 
-**Shaik Anas**
-
-**GitHub:**  
-https://github.com/Anassk-ds
-
-**LinkedIn:**  
-https://www.linkedin.com/in/shaik-anas-b03a962a8
+The application supports theme preferences that persist between sessions, providing a more consistent user experience.
 
 ---
 
-# ⭐ Support
+## 🛠️ Technology Stack
 
-If you found this project useful, consider giving it a **⭐ Star** on GitHub. Your support helps motivate future improvements and open-source contributions.
+### Frontend
+
+- ⚛️ **React 19**
+- ⚡ **Vite**
+- 🎨 CSS
+- 🌐 REST API integration
+
+### Backend Integration
+
+- 🟢 **Node.js**
+- 🚂 **Express.js**
+- 🍃 **MongoDB**
+
+### Development
+
+- Git
+- GitHub
+- VS Code
+
+### Deployment
+
+- ▲ **Vercel**
 
 ---
 
-# 📄 License
+## 🏗️ Application Architecture
 
-This project is intended for educational and learning purposes.
-
-© 2026 Shaik Anas. All Rights Reserved.
+```text
+                 Online Examination Portal
+                           │
+                           ▼
+                    React Frontend
+                           │
+                           │ REST API
+                           ▼
+                 Node.js / Express Backend
+                           │
+                           ▼
+                      MongoDB
