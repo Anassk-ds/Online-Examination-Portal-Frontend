@@ -29,6 +29,7 @@ const unwrap = async (promise) => {
 // ---- Auth ----
 export const registerUser = (payload) => unwrap(client.post('/auth/register', payload));
 export const loginUser = (payload) => unwrap(client.post('/auth/login', payload));
+export const studentLogin = (payload) => unwrap(client.post('/auth/student-login', payload));
 export const forgotPassword = (payload) => unwrap(client.post('/auth/forgot-password', payload));
 export const resetPassword = (payload) => unwrap(client.post('/auth/reset-password', payload));
 export const changePassword = (payload) => unwrap(client.post('/auth/change-password', payload));
@@ -51,3 +52,5 @@ export const getResults = (email) => unwrap(client.get('/results', { params: ema
 export const submitResult = (payload) => unwrap(client.post('/results', payload));
 export const checkAttempted = (examId, email) =>
   unwrap(client.get('/results/attempted', { params: { examId, email } })).then((r) => r.attempted);
+export const getMyResults = (email) => unwrap(client.get('/results/my', { params: { email } }));
+export const getLeaderboard = () => unwrap(client.get('/results/leaderboard'));
