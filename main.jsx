@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Landing from './Landing.jsx';
 import Login from './Login.jsx';
+import AdminLogin from './AdminLogin.jsx';
 import ForgotPassword from './ForgotPassword.jsx';
 import AdminPanel from './admin.jsx';
 import StudentDashboard from './student-dashboard.jsx';
@@ -16,6 +17,7 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/admin" element={<AdminPanel />} />
         <Route path="/dashboard" element={<StudentDashboard />} />
