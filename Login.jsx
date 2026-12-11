@@ -1,13 +1,32 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTheme } from './useTheme.js';
-import { registerUser, loginUser } from './apiClient.js';
-import { FiSun, FiMoon, FiEye, FiEyeOff, FiUser, FiMail, FiLock, FiShield, FiArrowRight, FiArrowLeft } from 'react-icons/fi';
+import { registerUser, studentLogin } from './apiClient.js';
+import { FiSun, FiMoon, FiEye, FiEyeOff, FiArrowLeft, FiFileText, FiClock, FiCheckCircle, FiAward } from 'react-icons/fi';
+import './studentLogin.css';
+
+const COLLEGE_NAME = 'Chalapathi Institute of Technology';
+
+const emptyForm = { name: '', email: '', rollNumber: '', branch: '', batch: '' };
 
 const Login = () => {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
 
+  // 'login' or 'register'. Login has two steps: first the email, then the passcode.
+  const [mode, setMode] = useState('login');
+  const [step, setStep] = useState('email');
+
+  const [email, setEmail] = useState('');
+  const [passcode, setPasscode] = useState('');
+  const [showPasscode, setShowPasscode] = useState(false);
+  const [form, setForm] = useState(emptyForm);
+
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  // Already signed in? Skip the login page.
   useEffect(() => {
     const storedRole = localStorage.getItem('userRole');
     const storedEmail = localStorage.getItem('userEmail');
@@ -16,61 +35,36 @@ const Login = () => {
     }
   }, [navigate]);
 
-  const [activePanel, setActivePanel] = useState(0);
-
-  const [studentName, setStudentName] = useState('');
-  const [studentEmail, setStudentEmail] = useState('');
-  const [studentPassword, setStudentPassword] = useState('');
-  const [isStudentRegister, setIsStudentRegister] = useState(false);
-
-  const [adminName, setAdminName] = useState('');
-  const [adminEmail, setAdminEmail] = useState('');
-  const [adminPassword, setAdminPassword] = useState('');
-  const [masterAdminEmail, setMasterAdminEmail] = useState('');
-  const [isAdminRegister, setIsAdminRegister] = useState(false);
-
-  const [showStudentPassword, setShowStudentPassword] = useState(false);
-  const [showAdminPassword, setShowAdminPassword] = useState(false);
-
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleAuth = async (e, type, isRegister) => {
-    e.preventDefault();
+  const clearMessages = () => {
     setError('');
     setSuccess('');
+  };
 
-    const name = type === 'admin' ? adminName : studentName;
-    const email = type === 'admin' ? adminEmail : studentEmail;
-    const password = type === 'admin' ? adminPassword : studentPassword;
+  const handleUsePasscode = (e) => {
+    e.preventDefault();
+    clearMessages();
+    if (!email.trim()) return setError('Please enter your email id.');
+    setStep('passcode');
+  };
 
-    if (!email.trim() || !password.trim() || (isRegister && !name.trim())) {
-      return setError('Please fill in all fields.');
-    }
-    if (type === 'admin' && isRegister && !masterAdminEmail.trim()) {
-      return setError('Master Admin verification code is required.');
-    }
+  const handleBack = () => {
+    clearMessages();
+    setPasscode('');
+    setStep('email');
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    clearMessages();
+    if (!passcode.trim()) return;
 
     setSubmitting(true);
     try {
-      if (isRegister) {
-        const data = await registerUser({ name, email, password, role: type, masterCode: masterAdminEmail });
-        setSuccess(data.message);
-        if (type === 'student') {
-          setIsStudentRegister(false);
-          setStudentName(''); setStudentEmail(''); setStudentPassword('');
-        } else {
-          setIsAdminRegister(false);
-          setAdminName(''); setAdminEmail(''); setAdminPassword(''); setMasterAdminEmail('');
-        }
-      } else {
-        const data = await loginUser({ email, password, role: type });
-        localStorage.setItem('userEmail', data.user.email);
-        localStorage.setItem('userName', data.user.name);
-        localStorage.setItem('userRole', data.user.role);
-        navigate(data.user.role === 'admin' ? '/admin' : '/dashboard');
-      }
+      const data = await studentLogin({ email, passcode });
+      localStorage.setItem('userEmail', data.user.email);
+      localStorage.setItem('userName', data.user.name);
+      localStorage.setItem('userRole', data.user.role);
+      navigate('/dashboard');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -78,143 +72,152 @@ const Login = () => {
     }
   };
 
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    clearMessages();
+
+    const { name, email: regEmail, rollNumber, branch, batch } = form;
+    if (!name.trim() || !regEmail.trim() || !rollNumber.trim() || !branch.trim() || !batch.trim()) {
+      return setError('Please fill in all the fields.');
+    }
+
+    setSubmitting(true);
+    try {
+      const data = await registerUser({ ...form, role: 'student' });
+      setSuccess(data.message);
+      setEmail(regEmail);
+      setForm(emptyForm);
+      setMode('login');
+      setStep('email');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const updateForm = (field) => (e) => setForm({ ...form, [field]: e.target.value });
+
+  const switchMode = (nextMode) => {
+    clearMessages();
+    setMode(nextMode);
+    setStep('email');
+    setPasscode('');
+  };
+
   return (
-    <div className={`portal-window page-fade-in ${activePanel === 1 ? 'portal-window-admin' : ''}`}>
-      <Link
-        to="/"
-        className="theme-toggle-btn btn-animated"
-        style={{ position: 'absolute', top: '20px', left: '20px', zIndex: 10, display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none' }}
-      >
-        <FiArrowLeft /> Home
-      </Link>
+    <div className="sl-page page-fade-in">
+      <div className="sl-hero" aria-hidden="true">
+        <div className="sl-hero-photo" />
+        <span className="sl-blob sl-blob-1" />
+        <span className="sl-blob sl-blob-2" />
+        <span className="sl-blob sl-blob-3" />
 
-      <button
-        onClick={toggleTheme}
-        className="theme-toggle-btn btn-animated"
-        style={{ position: 'absolute', top: '20px', right: '20px', zIndex: 10 }}
-      >
-        {theme === 'light' ? <FiMoon /> : <FiSun />}
-      </button>
+        <div className="sl-float sl-float-1"><FiFileText /></div>
+        <div className="sl-float sl-float-2"><FiClock /></div>
+        <div className="sl-float sl-float-3"><FiCheckCircle /></div>
+        <div className="sl-float sl-float-4"><FiAward /></div>
 
-      {/* Student panel */}
-      <div className={`portal-panel ${activePanel === 0 ? 'portal-panel-active' : 'portal-panel-leaving-left'}`}>
-        <div className="portal-card card-animated">
-          <div className="portal-header">
-            <h2>Student Portal</h2>
-            <p>Online Examination Terminal</p>
-          </div>
-
-          {error && activePanel === 0 && <div className="alert-error">{error}</div>}
-          {success && activePanel === 0 && <div className="alert-success">{success}</div>}
-
-          <form onSubmit={(e) => handleAuth(e, 'student', isStudentRegister)} className="portal-form">
-            {isStudentRegister && (
-              <div className="portal-field">
-                <label className="portal-label">Full Name</label>
-                <input type="text" placeholder="Your full name" value={studentName} onChange={e => setStudentName(e.target.value)} required className="portal-input input-animated" />
-              </div>
-            )}
-            <div className="portal-field">
-              <label className="portal-label">Student Email</label>
-              <input type="email" placeholder="student@university.com" value={studentEmail} onChange={e => setStudentEmail(e.target.value)} required className="portal-input input-animated" />
-            </div>
-            <div className="portal-field">
-              <label className="portal-label">Password</label>
-              <div style={{ position: 'relative' }}>
-                <input type={showStudentPassword ? 'text' : 'password'} placeholder="••••••••" value={studentPassword} onChange={e => setStudentPassword(e.target.value)} required className="portal-input input-animated" style={{ paddingRight: '40px' }} />
-                <button type="button" onClick={() => setShowStudentPassword(!showStudentPassword)} className="password-toggle-btn" aria-label="Toggle password visibility">
-                  {showStudentPassword ? <FiEyeOff /> : <FiEye />}
-                </button>
-              </div>
-            </div>
-
-            {!isStudentRegister && (
-              <div className="portal-forgot-row">
-                <Link to="/forgot-password" className="portal-link btn-animated">Forgot password?</Link>
-              </div>
-            )}
-
-            <button type="submit" className="portal-btn-student btn-animated" disabled={submitting}>
-              {submitting ? 'Please wait…' : isStudentRegister ? 'Register Profile' : 'Sign In'}
-            </button>
-
-            <div className="portal-toggle-row">
-              <span onClick={() => { setError(''); setSuccess(''); setIsStudentRegister(!isStudentRegister); }} className="portal-link btn-animated">
-                {isStudentRegister ? 'Already have an account? Sign In' : 'New student? Register Here'}
-              </span>
-            </div>
-          </form>
-
-          <div className="portal-switch-box">
-            <p>Need administrative tools?</p>
-            <button type="button" onClick={() => { setError(''); setSuccess(''); setActivePanel(1); }} className="portal-slide-btn btn-animated">
-              Slide to Admin Console <FiArrowRight style={{ marginLeft: '4px' }} />
-            </button>
-          </div>
+        <div className="sl-hero-caption">
+          <h2>Online Examination Portal</h2>
+          <span>{COLLEGE_NAME}</span>
         </div>
       </div>
 
-      {/* Admin panel */}
-      <div className={`portal-panel portal-panel-dark ${activePanel === 1 ? 'portal-panel-active' : 'portal-panel-leaving-right'}`}>
-        <div className="portal-card portal-card-dark card-animated">
-          <div className="portal-header">
-            <h2 style={{ color: '#f9fafb' }}>Admin Console</h2>
-            <p style={{ color: '#9ca3af' }}>Secure Infrastructure Access</p>
+      <div className="sl-main">
+        <div className="sl-topbar">
+          <Link to="/" className="sl-chip"><FiArrowLeft /> Home</Link>
+          <button type="button" onClick={toggleTheme} className="sl-chip" aria-label="Toggle theme">
+            {theme === 'light' ? <FiMoon /> : <FiSun />}
+          </button>
+        </div>
+
+        <div className="sl-content">
+          <div className="sl-brand">
+            <div className="sl-logo">CIT</div>
+            <div>
+              <h1>{COLLEGE_NAME}</h1>
+              <p>Make sure that you login via email domain</p>
+            </div>
           </div>
 
-          {error && activePanel === 1 && <div className="alert-error">{error}</div>}
-          {success && activePanel === 1 && <div className="alert-success">{success}</div>}
+          {error && <div className="alert-error sl-alert">{error}</div>}
+          {success && <div className="alert-success sl-alert">{success}</div>}
 
-          <form onSubmit={(e) => handleAuth(e, 'admin', isAdminRegister)} className="portal-form">
-            {isAdminRegister && (
-              <div className="portal-field">
-                <label className="portal-label-dark">Full Name</label>
-                <input type="text" placeholder="Your full name" value={adminName} onChange={e => setAdminName(e.target.value)} required className="portal-input-dark input-animated" />
-              </div>
-            )}
-            <div className="portal-field">
-              <label className="portal-label-dark">Admin Email</label>
-              <input type="email" placeholder="admin@university.com" value={adminEmail} onChange={e => setAdminEmail(e.target.value)} required className="portal-input-dark input-animated" />
-            </div>
-            <div className="portal-field">
-              <label className="portal-label-dark">Password</label>
-              <div style={{ position: 'relative' }}>
-                <input type={showAdminPassword ? 'text' : 'password'} placeholder="••••••••" value={adminPassword} onChange={e => setAdminPassword(e.target.value)} required className="portal-input-dark input-animated" style={{ paddingRight: '40px' }} />
-                <button type="button" onClick={() => setShowAdminPassword(!showAdminPassword)} className="password-toggle-btn password-toggle-btn-dark" aria-label="Toggle password visibility">
-                  {showAdminPassword ? <FiEyeOff /> : <FiEye />}
-                </button>
-              </div>
-            </div>
-
-            {isAdminRegister && (
-              <div className="portal-field">
-                <label className="portal-label-dark">Master Admin Verification Code</label>
-                <input type="text" placeholder="Verification code" value={masterAdminEmail} onChange={e => setMasterAdminEmail(e.target.value)} required className="portal-input-dark input-animated" />
-              </div>
+          <div className="sl-card">
+            {mode === 'login' && step === 'email' && (
+              <form onSubmit={handleUsePasscode}>
+                <label className="sl-label" htmlFor="sl-email">Enter Your Email Id</label>
+                <input
+                  id="sl-email"
+                  type="email"
+                  className="sl-input"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoFocus
+                />
+                <div className="sl-actions">
+                  <button type="submit" className="sl-btn sl-btn-green">Use Passcode</button>
+                </div>
+              </form>
             )}
 
-            {!isAdminRegister && (
-              <div className="portal-forgot-row">
-                <Link to="/forgot-password" className="portal-link-dark btn-animated">Forgot password?</Link>
-              </div>
+            {mode === 'login' && step === 'passcode' && (
+              <form onSubmit={handleLogin}>
+                <label className="sl-label" htmlFor="sl-passcode">
+                  Enter Passcode <span className="sl-label-note">({email.trim()})</span>
+                </label>
+                <div className="sl-input-wrap">
+                  <input
+                    id="sl-passcode"
+                    type={showPasscode ? 'text' : 'password'}
+                    className="sl-input"
+                    placeholder="Passcode given by your invigilator"
+                    value={passcode}
+                    onChange={(e) => setPasscode(e.target.value)}
+                    autoFocus
+                  />
+                  <button type="button" className="sl-eye" onClick={() => setShowPasscode(!showPasscode)} aria-label="Show or hide passcode">
+                    {showPasscode ? <FiEyeOff /> : <FiEye />}
+                  </button>
+                </div>
+                <div className="sl-actions">
+                  <button type="button" className="sl-btn sl-btn-outline" onClick={handleBack}>Back</button>
+                  <button type="submit" className="sl-btn sl-btn-green" disabled={!passcode.trim() || submitting}>
+                    {submitting ? 'Please wait…' : 'Continue'}
+                  </button>
+                </div>
+              </form>
             )}
 
-            <button type="submit" className="portal-btn-admin btn-animated" disabled={submitting}>
-              {submitting ? 'Please wait…' : isAdminRegister ? 'Create Admin Account' : 'Sign In'}
-            </button>
+            {mode === 'register' && (
+              <form onSubmit={handleRegister}>
+                <label className="sl-label">Register to take exams</label>
+                <input className="sl-input" placeholder="Full name" value={form.name} onChange={updateForm('name')} />
+                <input className="sl-input" type="email" placeholder="Email id" value={form.email} onChange={updateForm('email')} />
+                <input className="sl-input" placeholder="Roll number" value={form.rollNumber} onChange={updateForm('rollNumber')} />
+                <div className="sl-row">
+                  <input className="sl-input" placeholder="Branch (e.g. CSE)" value={form.branch} onChange={updateForm('branch')} />
+                  <input className="sl-input" placeholder="Batch (e.g. 2027)" value={form.batch} onChange={updateForm('batch')} />
+                </div>
+                <div className="sl-actions">
+                  <button type="button" className="sl-btn sl-btn-outline" onClick={() => switchMode('login')}>Back</button>
+                  <button type="submit" className="sl-btn sl-btn-green" disabled={submitting}>
+                    {submitting ? 'Please wait…' : 'Register'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
 
-            <div className="portal-toggle-row">
-              <span onClick={() => { setError(''); setSuccess(''); setIsAdminRegister(!isAdminRegister); }} className="portal-link-dark btn-animated">
-                {isAdminRegister ? 'Return to Standard Admin Login' : 'New Admin? Register Here'}
-              </span>
-            </div>
-          </form>
-
-          <div className="portal-switch-box" style={{ borderTop: '1px solid #374151' }}>
-            <p style={{ color: '#9ca3af' }}>Are you a student?</p>
-            <button type="button" onClick={() => { setError(''); setSuccess(''); setActivePanel(0); }} className="portal-slide-btn btn-animated" style={{ color: '#94a3b8', borderColor: '#4b5563' }}>
-              <FiUser style={{ marginRight: '6px' }} /> Return to Student Portal
-            </button>
+          <div className="sl-footer-links">
+            {mode === 'login' ? (
+              <span>New student? <button type="button" onClick={() => switchMode('register')}>Register here</button></span>
+            ) : (
+              <span>Already registered? <button type="button" onClick={() => switchMode('login')}>Sign in</button></span>
+            )}
+            <Link to="/admin-login">Admin login</Link>
           </div>
         </div>
       </div>
