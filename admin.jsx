@@ -56,6 +56,7 @@ const AdminPanel = () => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [durationMinutes, setDurationMinutes] = useState(60);
+  const [examPasscode, setExamPasscode] = useState('');
   const [questions, setQuestions] = useState([emptyQuestion()]);
   const [editingExamId, setEditingExamId] = useState(null);
   const [examToDelete, setExamToDelete] = useState(null);
@@ -156,6 +157,7 @@ const AdminPanel = () => {
     setStartDate('');
     setEndDate('');
     setDurationMinutes(60);
+    setExamPasscode('');
     setQuestions([emptyQuestion()]);
     setEditingExamId(null);
     setMessage('');
@@ -184,6 +186,10 @@ const AdminPanel = () => {
       setError('Please set how many minutes students get once they start the exam.');
       return;
     }
+    if (!editingExamId && examPasscode.trim().length < 4) {
+      setError('Please set an exam passcode (at least 4 characters) - students need it to log in.');
+      return;
+    }
     for (const q of questions) {
       if (!q.marks || Number(q.marks) <= 0) {
         setError(`"${q.text || 'A question'}" needs a marks value greater than 0.`);
@@ -208,6 +214,7 @@ const AdminPanel = () => {
       startDate: new Date(startDate).toISOString(),
       endDate: new Date(endDate).toISOString(),
       durationMinutes: Number(durationMinutes),
+      passcode: examPasscode.trim(),
       questions
     };
 
@@ -233,6 +240,7 @@ const AdminPanel = () => {
     setStartDate(exam.startDate ? exam.startDate.slice(0, 16) : '');
     setEndDate(exam.endDate ? exam.endDate.slice(0, 16) : '');
     setDurationMinutes(exam.durationMinutes ?? 60);
+    setExamPasscode('');
     setQuestions(
       exam.questions && exam.questions.length
         ? exam.questions.map((q) => ({ testCases: [emptyTestCase()], sampleInput: '', sampleOutput: '', marks: 1, ...q }))
@@ -467,6 +475,23 @@ const AdminPanel = () => {
                 </p>
               </div>
 
+              <div className="field-group">
+                <label className="field-label">Exam Passcode</label>
+                <input
+                  type="text"
+                  value={examPasscode}
+                  onChange={e => setExamPasscode(e.target.value)}
+                  placeholder={editingExamId ? 'Leave blank to keep the current passcode' : 'e.g. EXAM2026'}
+                  autoComplete="off"
+                  className="text-input input-animated"
+                  style={{ maxWidth: '280px' }}
+                />
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0' }}>
+                  One passcode for every student. Give it out when the exam starts - students log in with their email and this passcode.
+                  For security it can't be viewed again later, only replaced.
+                </p>
+              </div>
+
               <div style={{ borderTop: '1px solid var(--border)', paddingTop: '20px', marginTop: '10px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
                   <h4 style={{ margin: 0, fontSize: '15px' }}>Questions ({questions.length})</h4>
@@ -675,6 +700,11 @@ const AdminPanel = () => {
                     <div style={{ overflow: 'hidden', paddingRight: '10px' }}>
                       <div style={{ fontWeight: 'bold', fontSize: '14px' }}>{student.name}</div>
                       <div style={{ fontSize: '11px', color: 'var(--text)', opacity: 0.7 }}>{student.email}</div>
+                      {student.rollNumber && (
+                        <div style={{ fontSize: '11px', color: 'var(--text)', opacity: 0.7 }}>
+                          {student.rollNumber} · {student.branch} · {student.batch}
+                        </div>
+                      )}
                     </div>
                     <button onClick={() => handleApproveStudent(student.id)} className="approve-btn btn-animated">
                       Approve
