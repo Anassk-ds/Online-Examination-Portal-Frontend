@@ -1,0 +1,27 @@
+/* Standalone admin login page - reuses the dark portal-card styles from style.css */
+.al-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+    background-color: #111827;
+    position: relative;
+}
+
+.al-back {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+}
+
+.al-theme {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
