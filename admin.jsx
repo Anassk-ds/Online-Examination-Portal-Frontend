@@ -6,6 +6,7 @@ import {
   getExams, createExam, updateExam, deleteExam, getResults
 } from './apiClient.js';
 import { CODING_QUESTION_BANK } from './questionBank.js';
+import { parseQuestionCsv, downloadTemplate } from './questionImport.js';
 import ChangePasswordModal from './ChangePasswordModal.jsx';
 import { FiHome, FiBook, FiPlusCircle, FiCheckSquare, FiInbox, FiSun, FiMoon, FiLogOut, FiKey, FiUsers, FiX } from 'react-icons/fi';
 
@@ -109,6 +110,29 @@ const AdminPanel = () => {
 
   const handleAddQuestion = () => {
     setQuestions([...questions, emptyQuestion()]);
+  };
+
+  // Reads a CSV of MCQs and adds them to the exam. If the form still holds only
+  // the single blank starter question, the imported ones replace it.
+  const handleImportQuestions = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // lets the same file be chosen again later
+    if (!file) return;
+
+    setError('');
+    setMessage('');
+    const { questions: imported, errors } = parseQuestionCsv(await file.text(), emptyQuestion);
+
+    if (imported.length === 0) {
+      setError(`No questions imported. ${errors.slice(0, 3).join(' ')}`);
+      return;
+    }
+
+    const onlyBlankStarter = questions.length === 1 && !questions[0].text.trim() && !questions[0].optionA.trim();
+    setQuestions(onlyBlankStarter ? imported : [...questions, ...imported]);
+
+    const skipped = errors.length ? ` ${errors.length} row(s) skipped: ${errors.slice(0, 3).join(' ')}${errors.length > 3 ? ' …' : ''}` : '';
+    setMessage(`Imported ${imported.length} question(s).${skipped}`);
   };
 
   const handleRemoveQuestion = (index) => {
@@ -495,9 +519,18 @@ const AdminPanel = () => {
               <div style={{ borderTop: '1px solid var(--border)', paddingTop: '20px', marginTop: '10px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
                   <h4 style={{ margin: 0, fontSize: '15px' }}>Questions ({questions.length})</h4>
-                  <button type="button" onClick={handleAddQuestion} className="add-question-btn btn-animated">
-                    + Add Question
-                  </button>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <button type="button" onClick={downloadTemplate} className="add-question-btn btn-animated">
+                      Download CSV template
+                    </button>
+                    <label htmlFor="import-questions" className="add-question-btn btn-animated" style={{ cursor: 'pointer' }}>
+                      Import from CSV
+                    </label>
+                    <input id="import-questions" type="file" accept=".csv,text/csv" onChange={handleImportQuestions} style={{ display: 'none' }} />
+                    <button type="button" onClick={handleAddQuestion} className="add-question-btn btn-animated">
+                      + Add Question
+                    </button>
+                  </div>
                 </div>
 
                 {questions.map((q, idx) => (
